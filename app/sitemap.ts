@@ -1,80 +1,65 @@
 import { MetadataRoute } from "next";
+import generatedPosts from "@/data/generated-posts.json";
+import { releasedOnly } from "@/lib/blog/release";
+import { SITE_URL } from "@/lib/seo";
+
+// Rebuild hourly so scheduled blog posts join the sitemap soon after release.
+export const revalidate = 3600;
+
+type Frequency = MetadataRoute.Sitemap[number]["changeFrequency"];
+
+const PAGES: [path: string, changeFrequency: Frequency, priority: number][] = [
+  ["", "weekly", 1],
+  ["/xogos-gaming", "weekly", 0.9],
+  ["/games", "weekly", 0.9],
+  ["/blog", "daily", 0.9],
+  ["/scholarships", "monthly", 0.8],
+  ["/parent-guide", "monthly", 0.8],
+  ["/about", "monthly", 0.8],
+  ["/classes", "monthly", 0.7],
+  ["/incentives", "monthly", 0.7],
+  ["/student-protection", "monthly", 0.7],
+  ["/educational-philosophy", "monthly", 0.7],
+  ["/events", "weekly", 0.7],
+  ["/faq", "monthly", 0.7],
+  ["/forum", "daily", 0.6],
+  ["/docs", "monthly", 0.6],
+  ["/whitepaper", "monthly", 0.6],
+  ["/audits", "monthly", 0.6],
+  ["/contact", "yearly", 0.6],
+  ["/rss", "monthly", 0.4],
+  ["/privacy", "yearly", 0.3],
+  ["/terms", "yearly", 0.3],
+];
+
+interface SitemapPost {
+  id: string;
+  publishedAt: string;
+  releaseAt?: string;
+}
+
+function postDate(post: SitemapPost): Date | undefined {
+  const time = Date.parse(post.releaseAt || post.publishedAt);
+  return Number.isNaN(time) ? undefined : new Date(time);
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://xogosgaming.com";
+  const now = new Date();
 
-  return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/xogos-gaming`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/games`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/faq`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/docs`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/whitepaper`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/educational-philosophy`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/forum`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/rss`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-  ];
+  const pages = PAGES.map(([path, changeFrequency, priority]) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: now,
+    changeFrequency,
+    priority,
+  }));
+
+  // Only posts that are out; scheduled posts appear after their release time.
+  const posts = releasedOnly(generatedPosts as SitemapPost[]).map((post) => ({
+    url: `${SITE_URL}/blog/${post.id}`,
+    lastModified: postDate(post),
+    changeFrequency: "yearly" as const,
+    priority: 0.5,
+  }));
+
+  return [...pages, ...posts];
 }

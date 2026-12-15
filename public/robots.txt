@@ -10,7 +10,14 @@ Disallow: /text/
 Disallow: /whiteboard/
 Disallow: /signin
 Disallow: /api/
+# The blog index loads its post list from here, so crawlers need it
+Allow: /api/blog
 Disallow: /board/
+Disallow: /board-signin
+Disallow: /admin/
+Disallow: /finance
+Disallow: /spreadsheet/
+Disallow: /homepage-v1
 
 # Allow all public pages
 Allow: /games
@@ -19,6 +26,9 @@ Allow: /blog
 Allow: /docs
 Allow: /whitepaper
 Allow: /educational-philosophy
+Allow: /scholarships
+Allow: /parent-guide
+Allow: /xogos-gaming
 
 # Sitemap
 Sitemap: https://xogosgaming.com/sitemap.xml

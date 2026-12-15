@@ -122,7 +122,6 @@ export default async function RootLayout({
         <meta httpEquiv="Pragma" content="no-cache" />
         <meta httpEquiv="Expires" content="0" />
         <link rel="icon" href="/images/XogosLogo.png" type="image/png" />
-        <link rel="canonical" href="https://xogosgaming.com" />
       </head>
       <body className={inter.className}>
         <Providers session={session}>{children}</Providers>
