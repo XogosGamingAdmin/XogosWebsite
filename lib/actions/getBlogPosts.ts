@@ -2,6 +2,7 @@
 
 // Import generated posts (created at build time by scripts/merge-scraped-posts.js)
 import generatedPosts from "@/data/generated-posts.json";
+import { releasedOnly } from "@/lib/blog/release";
 
 export interface BlogPost {
   id: string;
@@ -38,13 +39,18 @@ export interface BlogPostPreview {
 }
 
 // Type assertion for imported JSON
-const posts = generatedPosts as BlogPost[];
+const allPosts = generatedPosts as (BlogPost & { releaseAt?: string })[];
+
+// Scheduled posts are hidden until their release time (checked per call).
+function releasedPosts(): BlogPost[] {
+  return releasedOnly(allPosts);
+}
 
 /**
  * Get a post by its slug/id
  */
 function getPostBySlug(slug: string): BlogPost | undefined {
-  return posts.find((post) => post.id === slug);
+  return releasedPosts().find((post) => post.id === slug);
 }
 
 /**
@@ -52,7 +58,7 @@ function getPostBySlug(slug: string): BlogPost | undefined {
  */
 function getCategories(): string[] {
   const categories = new Set<string>();
-  posts.forEach((post) => {
+  releasedPosts().forEach((post) => {
     if (post.category) {
       categories.add(post.category);
     }
@@ -69,7 +75,7 @@ export async function getBlogPosts(): Promise<{
 }> {
   try {
     // Return posts without the full content field to keep response small
-    const previews: BlogPostPreview[] = posts.map((post) => ({
+    const previews: BlogPostPreview[] = releasedPosts().map((post) => ({
       id: post.id,
       title: post.title,
       excerpt: post.excerpt,

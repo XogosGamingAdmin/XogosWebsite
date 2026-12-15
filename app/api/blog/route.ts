@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import generatedPosts from "@/data/generated-posts.json";
+import { releasedOnly } from "@/lib/blog/release";
 
 // Disable caching for this route - always fetch fresh data
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ interface BlogPost {
   readTime: string;
   imageUrl: string;
   featured?: boolean;
+  releaseAt?: string;
 }
 
 const staticPosts = generatedPosts as BlogPost[];
@@ -91,7 +93,7 @@ export async function GET() {
     const dbPostIds = new Set(dbPosts.map((p) => p.id));
     const allPosts = [
       ...dbPosts,
-      ...staticPosts.filter((p) => !dbPostIds.has(p.id)),
+      ...releasedOnly(staticPosts).filter((p) => !dbPostIds.has(p.id)),
     ];
 
     // Sort all posts by publishedAt date (newest first)

@@ -137,7 +137,7 @@ function markdownToHtml(content) {
       const items = trimmed.split("\n").filter(line => line.trim().startsWith("- ") || line.trim().startsWith("* "));
       html += "<ul>\n";
       for (const item of items) {
-        const itemText = item.replace(/^[\s\-\*]+/, "").trim();
+        const itemText = item.replace(/^\s*[-*]\s+/, "").trim();
         html += `  <li>${formatInlineMarkdown(itemText)}</li>\n`;
       }
       html += "</ul>\n\n";
@@ -239,8 +239,19 @@ async function main() {
         imageUrl = scraped.imageUrl;
       }
 
-      // Convert markdown content to HTML
-      const htmlContent = markdownToHtml(content);
+      // Convert markdown content to HTML. A post can credit its image
+      // (e.g. a public-domain photo) with `imageCredit` in its frontmatter.
+      const body = data.imageCredit
+        ? `${content.trim()}\n\n*${data.imageCredit}*`
+        : content;
+      const htmlContent = markdownToHtml(body);
+
+      // Scheduled posts: hidden on the site until this time (lib/blog/release.ts)
+      const releaseAt = data.releaseAt
+        ? data.releaseAt instanceof Date
+          ? data.releaseAt.toISOString()
+          : String(data.releaseAt)
+        : undefined;
 
       postsFromMarkdown.push({
         id: slug,
@@ -257,6 +268,7 @@ async function main() {
         readTime: data.readTime || calculateReadTime(content),
         imageUrl,
         featured: data.featured || false,
+        ...(releaseAt ? { releaseAt } : {}),
       });
 
       // Remove from scraped map to track what's been processed

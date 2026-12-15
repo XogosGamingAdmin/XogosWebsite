@@ -1,5 +1,7 @@
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import generatedPosts from "@/data/generated-posts.json";
+import { isReleased } from "@/lib/blog/release";
 import BlogPostClient from "./BlogPostClient";
 
 interface BlogPost {
@@ -17,9 +19,25 @@ interface BlogPost {
   readTime: string;
   imageUrl: string;
   featured?: boolean;
+  releaseAt?: string;
 }
 
 const staticPosts = generatedPosts as BlogPost[];
+
+const SITE_URL = "https://xogosgaming.com";
+
+// Render on every request: scheduled posts must appear at their release time
+// (see lib/blog/release.ts), not when the page was first cached.
+export const dynamic = "force-dynamic";
+
+function absoluteUrl(url: string): string {
+  return url.startsWith("http") ? url : `${SITE_URL}${url}`;
+}
+
+function toIsoDate(post: BlogPost): string | undefined {
+  const time = Date.parse(post.releaseAt || post.publishedAt);
+  return Number.isNaN(time) ? undefined : new Date(time).toISOString();
+}
 
 // Fetch post from database
 async function getDbPost(id: string): Promise<BlogPost | null> {
@@ -75,8 +93,9 @@ async function getPost(slug: string): Promise<BlogPost | null> {
   const dbPost = await getDbPost(slug);
   if (dbPost) return dbPost;
 
-  // Fall back to static posts
-  return staticPosts.find((p) => p.id === slug) || null;
+  // Fall back to static posts, hiding scheduled posts until they are released
+  const post = staticPosts.find((p) => p.id === slug);
+  return post && isReleased(post) ? post : null;
 }
 
 // Generate metadata for the blog post (enables OG images for link previews)
@@ -96,20 +115,19 @@ export async function generateMetadata({
   }
 
   // Convert relative image URLs to absolute URLs for OG
-  const baseUrl = "https://www.xogosgaming.com";
-  const imageUrl = post.imageUrl.startsWith("http")
-    ? post.imageUrl
-    : `${baseUrl}${post.imageUrl}`;
+  const imageUrl = absoluteUrl(post.imageUrl);
 
   return {
-    title: `${post.title} | Xogos Blog`,
+    title: { absolute: `${post.title} | Xogos Blog` },
     description: post.excerpt,
+    alternates: { canonical: `/blog/${slug}` },
     authors: [{ name: post.author.name }],
     openGraph: {
       title: post.title,
       description: post.excerpt,
       type: "article",
-      publishedTime: post.publishedAt,
+      url: `${SITE_URL}/blog/${slug}`,
+      publishedTime: toIsoDate(post),
       authors: [post.author.name],
       images: [
         {
@@ -138,5 +156,37 @@ export default async function BlogPostPage({
   const { slug } = await params;
   const post = await getPost(slug);
 
-  return <BlogPostClient slug={slug} initialPost={post} />;
+  // A scheduled post that isn't out yet is a real 404, not an empty page.
+  if (!post && staticPosts.some((p) => p.id === slug)) notFound();
+
+  const structuredData = post && {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    image: absoluteUrl(post.imageUrl),
+    datePublished: toIsoDate(post),
+    author: { "@type": "Person", name: post.author.name },
+    publisher: {
+      "@type": "Organization",
+      name: "Xogos Gaming, Inc.",
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/images/XogosLogo.png` },
+    },
+    mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
+    articleSection: post.category,
+  };
+
+  return (
+    <>
+      {structuredData && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+      <BlogPostClient slug={slug} initialPost={post} />
+    </>
+  );
 }

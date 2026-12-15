@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import generatedPosts from "@/data/generated-posts.json";
 import { canManageBlog } from "@/lib/auth/admin";
+import { isReleased } from "@/lib/blog/release";
 
 interface BlogPost {
   id: string;
@@ -18,6 +19,7 @@ interface BlogPost {
   readTime: string;
   imageUrl: string;
   featured?: boolean;
+  releaseAt?: string;
 }
 
 const staticPosts = generatedPosts as BlogPost[];
@@ -87,7 +89,8 @@ export async function GET(
     // Fall back to static posts
     const post = staticPosts.find((p) => p.id === slug);
 
-    if (!post) {
+    // Scheduled posts stay hidden until their release time.
+    if (!post || !isReleased(post)) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
