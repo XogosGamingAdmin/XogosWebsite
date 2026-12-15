@@ -43,9 +43,11 @@ interface Program {
   theme: Theme;
   /** The program's own site has a dark mode; visitors can switch to it here. */
   darkVariant?: { image: string; theme: Theme };
+  /** Partner programs: shows the 10% scholarship note under the description. */
+  givesBack?: boolean;
 }
 
-const programs: Program[] = [
+const corePrograms: Program[] = [
   {
     id: "xogos-gaming",
     name: "Xogos Gaming",
@@ -152,6 +154,9 @@ const programs: Program[] = [
       highlight: "#c8102e",
     },
   },
+];
+
+const publicUsePrograms: Program[] = [
   {
     id: "xogos-audio",
     name: "Xogos Audio",
@@ -209,6 +214,9 @@ const programs: Program[] = [
       serif: true,
     },
   },
+];
+
+const philanthropicPrograms: Program[] = [
   {
     id: "mylearningsource",
     name: "My Learning Source",
@@ -269,6 +277,9 @@ const programs: Program[] = [
       highlight: "#19d3a8",
     },
   },
+];
+
+const partnerPrograms: Program[] = [
   {
     id: "historical-conquest",
     name: "Historical Conquest",
@@ -289,6 +300,7 @@ const programs: Program[] = [
       href: "https://www.historicalconquest.com",
       external: true,
     },
+    givesBack: true,
     theme: {
       mode: "dark",
       background: "linear-gradient(160deg, #0d1f3c 0%, #17325c 100%)",
@@ -300,32 +312,31 @@ const programs: Program[] = [
       serif: true,
     },
   },
-];
-
-const partnerPrograms: Program[] = [
   {
     id: "roadscout",
     name: "RoadScout",
     domain: "roadscout",
     category: "Trip Planning App",
-    tagline: "Trip planning, built by Xogos.",
+    tagline: "Know the road before you're on it.",
     description:
-      "RoadScout is a trip planning app that Xogos is building for a partner company. It is designed to help travelers plan their routes, choose the stops worth making along the way, and keep every detail of a road trip organized in one place, from the first idea to the drive home. Launch details are coming soon.",
+      "RoadScout plans a road trip before the engine starts: the cheapest gas along the route, the weather at your arrival time, road closures, sights worth stopping for, and a place to stay every night. Trips with up to four stops are planned and saved in one place, and planning is free with no account needed.",
+    image: "/images/hub/roadscout.jpg",
     features: [
-      "Route Planning",
-      "Stops Along the Way",
-      "Trip Organization",
-      "Built by Xogos",
+      "Cheapest Gas on the Route",
+      "Weather at Arrival",
+      "Closures & Sights",
+      "A Place to Stay Every Night",
     ],
     comingSoon: true,
+    givesBack: true,
     theme: {
       mode: "dark",
-      background: "linear-gradient(160deg, #061c26 0%, #0a2f3e 100%)",
+      background: "linear-gradient(160deg, #0b0d10 0%, #1a1d22 100%)",
       text: "#ffffff",
       muted: "rgba(255, 255, 255, 0.72)",
-      accent: "#38bdf8",
-      accentText: "#04202c",
-      highlight: "#38bdf8",
+      accent: "#ff8c42",
+      accentText: "#14100c",
+      highlight: "#ff8c42",
     },
   },
   {
@@ -344,6 +355,7 @@ const partnerPrograms: Program[] = [
       "Rule Citations",
     ],
     comingSoon: true,
+    givesBack: true,
     theme: {
       mode: "light",
       background: "#f4f7fb",
@@ -353,6 +365,79 @@ const partnerPrograms: Program[] = [
       accentText: "#ffffff",
       highlight: "#1f5fa8",
     },
+  },
+];
+
+interface ProgramCategory {
+  id: string;
+  title: string;
+  intro: React.ReactNode;
+  programs: Program[];
+}
+
+const categories: ProgramCategory[] = [
+  {
+    id: "programs",
+    title: "Our Programs",
+    intro:
+      "The learning platforms at the heart of Xogos: games, an online school, and classes for schools, all built around Play, Learn, Earn.",
+    programs: corePrograms,
+  },
+  {
+    id: "internal-to-public",
+    title: "From Internal to Public Use Programs",
+    intro: (
+      <>
+        Xogos Audio and Xogos AI began as tools our own team has used for months
+        to produce lessons, podcasts, and game content. After others asked to
+        use them, we opened them to the public. 10% of the revenue from these
+        programs funds Xogos Scholarships: it is donated to Innovate the Future,
+        which distributes it as scholarships to students.{" "}
+        <Link href="/scholarships">How Xogos Scholarships work</Link>
+      </>
+    ),
+    programs: publicUsePrograms,
+  },
+  {
+    id: "philanthropic",
+    title: "Philanthropic Endeavors",
+    intro:
+      "Xogos Education created My Learning Source and iServ in the hope of helping students, families, and schools find other ways to reach their academic goals, whether that is the right homeschool resource or a meaningful service project close to home. These programs are a service to the community and bring no financial benefit to Xogos Gaming.",
+    programs: philanthropicPrograms,
+  },
+  {
+    id: "partners",
+    title: "Built for Partners",
+    intro:
+      "The same team and technology behind Xogos, building software for partner companies, with a share of every partnership going back to students.",
+    programs: partnerPrograms,
+  },
+];
+
+const allPrograms = categories.flatMap((category) => category.programs);
+
+const PARTNER_SCHOLARSHIP_NOTE =
+  "10% of all earnings from this partnership goes to scholarships for K-12 students, funding their attendance at college, trade schools, and certificate programs.";
+
+// Public-domain photos (sources recorded in BUILD.md)
+const missionPillars = [
+  {
+    label: "Play",
+    description: "Engaging games that teach",
+    image: "/images/mission/play.jpg",
+    alt: "Students gathered around a computer playing DimensionM, an educational math video game",
+  },
+  {
+    label: "Learn",
+    description: "Curriculum-aligned content",
+    image: "/images/mission/learn.jpg",
+    alt: "Two students smiling as they work through a math lesson on a tablet",
+  },
+  {
+    label: "Earn",
+    description: "Real scholarship rewards",
+    image: "/images/mission/earn.jpg",
+    alt: "High school graduates tossing their caps into the air at commencement",
   },
 ];
 
@@ -525,6 +610,9 @@ function ProgramSection({
           </h2>
           <p className={styles.programTagline}>{program.tagline}</p>
           <p className={styles.programDescription}>{program.description}</p>
+          {program.givesBack && (
+            <p className={styles.scholarshipNote}>{PARTNER_SCHOLARSHIP_NOTE}</p>
+          )}
 
           <ul className={styles.programFeatures}>
             {program.features.map((feature) => (
@@ -562,8 +650,6 @@ function ProgramSection({
 // ---------------------------------------------------------------------------
 
 export default function HomePage() {
-  const allPrograms = [...programs, ...partnerPrograms];
-
   return (
     <MarketingLayout>
       <PageTracker pagePath="/" pageName="Homepage" />
@@ -659,57 +745,45 @@ export default function HomePage() {
             future of education.
           </p>
           <div className={styles.missionPillars}>
-            <div className={styles.missionPillar}>
-              <span className={styles.pillarIcon}>🎮</span>
-              <span className={styles.pillarLabel}>Play</span>
-              <span className={styles.pillarDesc}>
-                Engaging games that teach
-              </span>
-            </div>
-            <div className={styles.missionPillar}>
-              <span className={styles.pillarIcon}>📚</span>
-              <span className={styles.pillarLabel}>Learn</span>
-              <span className={styles.pillarDesc}>
-                Curriculum-aligned content
-              </span>
-            </div>
-            <div className={styles.missionPillar}>
-              <span className={styles.pillarIcon}>🎓</span>
-              <span className={styles.pillarLabel}>Earn</span>
-              <span className={styles.pillarDesc}>
-                Real scholarship rewards
-              </span>
-            </div>
+            {missionPillars.map((pillar) => (
+              <figure key={pillar.label} className={styles.missionPillar}>
+                <div className={styles.pillarImageWrap}>
+                  <Image
+                    src={pillar.image}
+                    alt={pillar.alt}
+                    fill
+                    sizes="(max-width: 768px) 90vw, 300px"
+                    className={styles.pillarImage}
+                  />
+                </div>
+                <figcaption className={styles.pillarCaption}>
+                  <span className={styles.pillarLabel}>{pillar.label}</span>
+                  <span className={styles.pillarDesc}>
+                    {pillar.description}
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Programs */}
-      <div id="programs" className={styles.programsContainer}>
-        <div className={styles.programsHeader}>
-          <h2 className={styles.programsSectionTitle}>Our Programs</h2>
-          <p className={styles.programsSectionSubtitle}>
-            Eight programs, one mission: learning that rewards effort.
-          </p>
-        </div>
-
-        {programs.map((program, index) => (
-          <ProgramSection key={program.id} program={program} index={index} />
-        ))}
-
-        <div className={styles.programsHeader}>
-          <h2 className={styles.programsSectionTitle}>Built for Partners</h2>
-          <p className={styles.programsSectionSubtitle}>
-            The same team and technology, building software for other companies.
-          </p>
-        </div>
-
-        {partnerPrograms.map((program, index) => (
-          <ProgramSection
-            key={program.id}
-            program={program}
-            index={programs.length + index}
-          />
+      {/* Programs, grouped by category */}
+      <div className={styles.programsContainer}>
+        {categories.map((category) => (
+          <div key={category.id} id={category.id} className={styles.category}>
+            <div className={styles.programsHeader}>
+              <h2 className={styles.programsSectionTitle}>{category.title}</h2>
+              <p className={styles.programsSectionSubtitle}>{category.intro}</p>
+            </div>
+            {category.programs.map((program) => (
+              <ProgramSection
+                key={program.id}
+                program={program}
+                index={allPrograms.indexOf(program)}
+              />
+            ))}
+          </div>
         ))}
       </div>
 
