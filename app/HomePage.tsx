@@ -346,7 +346,7 @@ const partnerPrograms: Program[] = [
     category: "Medical Education & Compliance",
     tagline: "Know your facility is ready for the state.",
     description:
-      "CareCert tracks the training Oregon requires for every person on a care facility's staff, and walks facilities back to compliance after a fall, a citation, or a fine. Tell it what happened and when, and it builds the checklist for that type of facility, works out the deadlines, and cites the rule behind each step.",
+      "A group of physicians contacted us to create CareCert, their program for educating professionals in the medical field and aspiring future members of the medical industry. It tracks the training the state requires for every person on a care facility's staff, and walks facilities back to compliance after a fall, a citation, or a fine. Tell it what happened and when, and it builds the checklist for that type of facility, works out the deadlines, and cites the rule behind each step.",
     image: "/images/hub/carecert.jpg",
     features: [
       "Staff Training Tracking",
