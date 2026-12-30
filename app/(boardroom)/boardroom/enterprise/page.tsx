@@ -57,7 +57,7 @@ const corporateStructure: {
           category: "English",
           url: "www.theshakespearegame.com",
         },
-        { name: "TimeQuest", category: "History", url: "www.timequest.rocks" },
+        { name: "TimeQuest", category: "History", url: "timequest.historicalconquest.com" },
         { name: "GeoTag", category: "Geography", url: "www.geotag.rocks" },
         { name: "HuntThePast", url: "www.huntthepast.com" },
         {
